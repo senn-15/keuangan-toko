@@ -727,12 +727,12 @@ function renderBeranda() {
         </div>
       </div>
 
-      <div class="grid-5">
-        <button type="button" class="quick-btn in" onclick="openQuickInputModal('MASUK')">+ Masuk</button>
-        <button type="button" class="quick-btn out" onclick="openQuickInputModal('KELUAR')">- Keluar</button>
-        <button type="button" class="quick-btn prive" onclick="openQuickInputModal('PRIVE')">- Prive</button>
-        <button type="button" class="quick-btn trf" onclick="openQuickInputModal('PINDAH')">⇄ Pindah</button>
-        <button type="button" class="quick-btn close" onclick="state.laporanSub='harian';state.laporanTgl='${TODAY}';switchTab('laporan');">Tutup Kas</button>
+      <div class="quick-actions-grid">
+        <button type="button" class="qa-btn qa-primary qa-masuk" onclick="openQuickInputModal('MASUK')">+ Masuk</button>
+        <button type="button" class="qa-btn qa-primary qa-keluar" onclick="openQuickInputModal('KELUAR')">- Keluar</button>
+        <button type="button" class="qa-btn qa-prive" onclick="openQuickInputModal('PRIVE')">- Prive</button>
+        <button type="button" class="qa-btn qa-pindah" onclick="openQuickInputModal('PINDAH')">⇄ Pindah</button>
+        <button type="button" class="qa-btn qa-tutup" onclick="state.laporanSub='harian';state.laporanTgl='${TODAY}';switchTab('laporan');">Tutup Kas</button>
       </div>
 
       <div class="card-flush">

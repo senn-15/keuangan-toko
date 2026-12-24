@@ -1106,3 +1106,71 @@ table.rpt .num { text-align: right; }
   color: #ffffff;
   border: 1px solid #0f766e;
 }
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px 8px;
+}
+
+.qa-btn {
+  grid-column: span 2; /* Baris 2: 3 tombol sekunder sama lebar */
+  min-height: 48px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qa-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.96);
+}
+
+.qa-btn.qa-primary {
+  grid-column: span 3; /* Baris 1: 2 tombol utama besar & tegas */
+  min-height: 54px;
+  padding: 12px 10px;
+  font-size: 15.5px;
+}
+
+/* Baris 1: Aksi harian (kontras tinggi) */
+.qa-masuk {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.qa-keluar {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* Baris 2: Aksi sekunder (beda keluarga warna biar tidak ketukar) */
+.qa-prive {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.qa-pindah {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.qa-tutup {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
