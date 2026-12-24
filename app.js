@@ -264,17 +264,25 @@ async function runMutation(action, payload, demoFn, okMsg, opts = {}) {
   if (!isLive()) {
     demoFn();
     saveDB();
-    if (shouldClose) closeTopModal();
+    if (shouldClose) closeTopModal(true);
     if (okMsg) showToast(okMsg);
-    refreshAll();
+    refreshAll(shouldClose);
     return true;
   }
   if (liveBusy) {
     showToast('Sedang menyimpan ke Sheets, tunggu sebentar...', 'error');
     return false;
   }
+
+  const btn = opts.submitBtn || null;
+  const origLabel = btn ? btn.textContent : '';
   liveBusy = true;
   setHeaderBusy(true);
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+  }
+
   try {
     const data = await callLive(action, payload);
     if (data && data.db) {
@@ -282,11 +290,17 @@ async function runMutation(action, payload, demoFn, okMsg, opts = {}) {
       saveLiveCache();
       updateDatalists();
     } else {
-      await syncFromLive(true);
+      // Langsung panggil callLive agar tidak mentok guard liveBusy di syncFromLive
+      const db = await callLive('getFullDB');
+      if (db && Array.isArray(db.accounts)) {
+        state.db = db;
+        saveLiveCache();
+        updateDatalists();
+      }
     }
-    if (shouldClose) closeTopModal();
+    if (shouldClose) closeTopModal(true);
     if (okMsg) showToast(okMsg);
-    refreshAll();
+    refreshAll(shouldClose);
     return true;
   } catch (err) {
     showToast(err.message || 'Gagal menyimpan ke Google Sheets', 'error');
@@ -294,6 +308,10 @@ async function runMutation(action, payload, demoFn, okMsg, opts = {}) {
   } finally {
     liveBusy = false;
     setHeaderBusy(false);
+    if (btn && btn.isConnected) {
+      btn.disabled = false;
+      btn.textContent = origLabel;
+    }
   }
 }
 
@@ -578,6 +596,7 @@ function renderModalStack() {
       </div>
     </div>
   `).join('');
+  attachLayeredDatePickers(root);
 }
 
 function pushModal(title, html, opts = {}) {
@@ -589,17 +608,22 @@ function replaceTopModal(title, html, opts = {}) {
   state.modals[state.modals.length - 1] = { id: Date.now(), title, html, flush: !!opts.flush, onRefresh: opts.onRefresh || null };
   renderModalStack();
 }
-function closeTopModal() {
+function closeTopModal(skipRender = false) {
   state.modals.pop();
-  renderModalStack();
+  if (!skipRender) renderModalStack();
 }
-function refreshAll() {
+
+function refreshAll(forceModalRender = false) {
   renderCurrentTab();
   if (state.mutasi.open) renderMutasiScreen();
+  let modalDirty = forceModalRender;
   state.modals.forEach((m) => {
-    if (typeof m.onRefresh === 'function') m.onRefresh(m);
+    if (typeof m.onRefresh === 'function') {
+      m.onRefresh(m);
+      modalDirty = true;
+    }
   });
-  renderModalStack();
+  if (modalDirty) renderModalStack();
 }
 
 // =========================================================================
@@ -2014,13 +2038,14 @@ function confirmDeleteTx(id) {
 // 14. PENGATURAN & KELOLA AKUN
 // =========================================================================
 function openSettingsModal() {
-  const cfg = getConfig();
-  pushModal('Pengaturan', `
-    <div class="stack">
+  const buildHtml = () => {
+    const cfg = getConfig();
+    return `
+      <div class="stack">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:13px;">Kelola &amp; Edit Akun</strong>
         <button type="button" class="btn btn-primary btn-sm" onclick="openEditAkunModal('')">+ Tambah Akun</button>
-      </div>
+      </div>;
       <div class="card-flush divider-list">
         ${state.db.accounts.map((a) => `
           <div style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;${a.aktif === false ? 'opacity:0.6;' : ''}">
@@ -2052,8 +2077,12 @@ function openSettingsModal() {
         <button type="button" class="btn" onclick="resetDemoData()">Reset Data Contoh</button>
         <button type="button" class="btn btn-danger" onclick="clearAllData()">Mulai Kosong</button>
       </div>
-    </div>
-  `);
+    </div>`;
+  };
+
+  pushModal('Pengaturan', buildHtml(), {
+    onRefresh: (m) => { m.html = buildHtml(); },
+  });
 }
 
 function openEditAkunModal(id) {
@@ -2082,18 +2111,25 @@ function openEditAkunModal(id) {
 }
 function submitFormAkun(e, id) {
   e.preventDefault();
+  const btn = e.submitter || e.target.querySelector('button[type="submit"]');
   const fd = new FormData(e.target);
   const obj = {
-    nama: String(fd.get('nama') || '').trim(), type: String(fd.get('type')),
-    aktif: fd.get('aktif') === 'true', autoSettleKe: String(fd.get('autoSettleKe') || ''),
+    nama: String(fd.get('nama') || '').trim(),
+    type: String(fd.get('type')),
+    aktif: fd.get('aktif') === 'true',
+    autoSettleKe: String(fd.get('autoSettleKe') || ''),
     bolehKeluar: fd.get('bolehKeluar') === 'on',
     saldoAwal: Math.max(0, Math.round(toNum(fd.get('saldoAwal')))),
     tglSaldoAwal: String(fd.get('tglSaldoAwal') || TODAY),
   };
   runMutation('simpanAkun', { id: id || '', ...obj }, () => {
-    if (id) Object.assign(state.db.accounts.find((x) => x.id === id), obj);
-    else state.db.accounts.push({ id: nextSeqId('AKN', state.db.accounts, 2), ...obj });
-  }, id ? 'Akun diperbarui' : 'Akun ditambahkan');
+    if (id) {
+      const target = state.db.accounts.find((x) => x.id === id);
+      if (target) Object.assign(target, obj);
+    } else {
+      state.db.accounts.push({ id: nextSeqId('AKN', state.db.accounts, 2), ...obj });
+    }
+  }, id ? 'Akun diperbarui' : 'Akun ditambahkan', { submitBtn: btn });
 }
 function deleteAkun(id) {
   runMutation('hapusAkun', { id }, () => {
@@ -2448,23 +2484,3 @@ function keHariIniLaporan() {
 document.addEventListener('DOMContentLoaded', function () {
   attachLayeredDatePickers();
 
-  new MutationObserver(function (mutations) {
-    let perluPasang = false;
-    for (let i = 0; i < mutations.length; i++) {
-      const added = mutations[i].addedNodes;
-      for (let j = 0; j < added.length; j++) {
-        const node = added[j];
-        if (node.nodeType !== 1) continue;
-        if (
-          (node.matches && node.matches('input[type="date"], input[type="month"]')) ||
-          (node.querySelector && node.querySelector('input[type="date"], input[type="month"]'))
-        ) {
-          perluPasang = true;
-          break;
-        }
-      }
-      if (perluPasang) break;
-    }
-    if (perluPasang) attachLayeredDatePickers();
-  }).observe(document.body, { childList: true, subtree: true });
-});
