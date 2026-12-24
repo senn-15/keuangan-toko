@@ -2046,8 +2046,7 @@ function openSettingsModal() {
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:13px;">Kelola &amp; Edit Akun</strong>
         <button type="button" class="btn btn-primary btn-sm" onclick="openEditAkunModal('')">+ Tambah Akun</button>
-        <div style="text-align:center;font-size:11px;color:#94a3b8;padding:4px 0 8px;">Versi ${esc(appVer)}</div>
-      </div>;
+      </div>
       <div class="card-flush divider-list">
         ${state.db.accounts.map((a) => `
           <div style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;${a.aktif === false ? 'opacity:0.6;' : ''}">
@@ -2079,6 +2078,7 @@ function openSettingsModal() {
         <button type="button" class="btn" onclick="resetDemoData()">Reset Data Contoh</button>
         <button type="button" class="btn btn-danger" onclick="clearAllData()">Mulai Kosong</button>
       </div>
+      <div style="text-align:center;font-size:11px;color:#94a3b8;padding:4px 0 8px;">Versi ${esc(appVer)}</div>
     </div>`;
   };
 

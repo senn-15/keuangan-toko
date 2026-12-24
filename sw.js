@@ -1,5 +1,5 @@
 // Naikkan angka versi jika mengubah daftar file APP_SHELL
-const CACHE_NAME = 'keuangan-toko-v2';
+const CACHE_NAME = 'keuangan-toko-v3';
 
 const APP_SHELL = [
   './index.html',
