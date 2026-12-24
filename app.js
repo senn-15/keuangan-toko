@@ -864,8 +864,8 @@ function openMutasiQuickAdd() {
     pushModal(`Transaksi — ${akun.nama}`, `
       <div class="stack">
         <div class="notice-box">Akun <strong>${esc(akun.nama)}</strong> adalah akun transit. Kamu bisa mencatat uang masuk atau mencairkan saldo ke Bank.</div>
-        <button type="button" class="btn btn-primary btn-full" onclick="replaceTopModal();openQuickInputModal('MASUK','${esc(akun.id)}')">+ Catat Pemasukan</button>
-        <button type="button" class="btn btn-blue btn-full" onclick="replaceTopModal();openQuickInputModal('PINDAH','${esc(akun.id)}')">⇄ Cairkan ke Bank</button>
+        <button type="button" class="btn btn-primary btn-full" onclick="closeTopModal();openQuickInputModal('MASUK','${esc(akun.id)}')">+ Catat Pemasukan</button>
+        <button type="button" class="btn btn-blue btn-full" onclick="closeTopModal();openQuickInputModal('PINDAH','${esc(akun.id)}')">⇄ Cairkan ke Bank</button>
       </div>
     `);
   } else openQuickInputModal('MASUK', akun.id);
@@ -1824,11 +1824,11 @@ function openQuickInputModal(mode = 'MASUK', preAkun = '') {
 
   const tabs = `
     <div class="segmented cols-4" style="margin-bottom:12px;">
-      <button type="button" class="seg-btn ${mode === 'MASUK' ? 'active' : ''}" onclick="replaceTopModal();openQuickInputModal('MASUK','${esc(preAkun)}')">Masuk</button>
-      <button type="button" class="seg-btn ${mode === 'KELUAR' ? 'active' : ''}" onclick="replaceTopModal();openQuickInputModal('KELUAR','${esc(preAkun)}')">Keluar</button>
-      <button type="button" class="seg-btn ${mode === 'PRIVE' ? 'active' : ''}" onclick="replaceTopModal();openQuickInputModal('PRIVE','${esc(preAkun)}')">Prive</button>
-      <button type="button" class="seg-btn ${mode === 'PINDAH' ? 'active' : ''}" onclick="replaceTopModal();openQuickInputModal('PINDAH','${esc(preAkun)}')">Pindah</button>
-    </div>`;
+  <button type="button" class="seg-btn ${mode === 'MASUK' ? 'active' : ''}" onclick="closeTopModal();openQuickInputModal('MASUK','${esc(preAkun)}')">Masuk</button>
+  <button type="button" class="seg-btn ${mode === 'KELUAR' ? 'active' : ''}" onclick="closeTopModal();openQuickInputModal('KELUAR','${esc(preAkun)}')">Keluar</button>
+  <button type="button" class="seg-btn ${mode === 'PRIVE' ? 'active' : ''}" onclick="closeTopModal();openQuickInputModal('PRIVE','${esc(preAkun)}')">Prive</button>
+  <button type="button" class="seg-btn ${mode === 'PINDAH' ? 'active' : ''}" onclick="closeTopModal();openQuickInputModal('PINDAH','${esc(preAkun)}')">Pindah</button>
+</div>
 
   pushModal('Catat Transaksi', tabs + formHtml);
 }
