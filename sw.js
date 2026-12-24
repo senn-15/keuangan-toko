@@ -1,5 +1,5 @@
 // Naikkan angka versi jika mengubah daftar file APP_SHELL
-const CACHE_NAME = 'keuangan-toko-v1';
+const CACHE_NAME = 'keuangan-toko-v2';
 
 const APP_SHELL = [
   './index.html',
@@ -24,7 +24,12 @@ self.addEventListener('install', (event) => {
       )
     )
   );
-  self.skipWaiting();
+  });
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {

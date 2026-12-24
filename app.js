@@ -2040,11 +2040,13 @@ function confirmDeleteTx(id) {
 function openSettingsModal() {
   const buildHtml = () => {
     const cfg = getConfig();
+    const appVer = (document.querySelector('script[src*="app.js"]')?.src.match(/[?&]v=([^&#]+)/) || [])[1] || 'dev';
     return `
       <div class="stack">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:13px;">Kelola &amp; Edit Akun</strong>
         <button type="button" class="btn btn-primary btn-sm" onclick="openEditAkunModal('')">+ Tambah Akun</button>
+        <div style="text-align:center;font-size:11px;color:#94a3b8;padding:4px 0 8px;">Versi ${esc(appVer)}</div>
       </div>;
       <div class="card-flush divider-list">
         ${state.db.accounts.map((a) => `
