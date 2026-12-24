@@ -1828,7 +1828,7 @@ function openQuickInputModal(mode = 'MASUK', preAkun = '') {
   <button type="button" class="seg-btn ${mode === 'KELUAR' ? 'active' : ''}" onclick="closeTopModal();openQuickInputModal('KELUAR','${esc(preAkun)}')">Keluar</button>
   <button type="button" class="seg-btn ${mode === 'PRIVE' ? 'active' : ''}" onclick="closeTopModal();openQuickInputModal('PRIVE','${esc(preAkun)}')">Prive</button>
   <button type="button" class="seg-btn ${mode === 'PINDAH' ? 'active' : ''}" onclick="closeTopModal();openQuickInputModal('PINDAH','${esc(preAkun)}')">Pindah</button>
-</div>
+</div>`;
 
   pushModal('Catat Transaksi', tabs + formHtml);
 }
